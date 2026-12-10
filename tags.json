@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "quad-dreamz",
+  "kind": "effect",
+  "style": "multi-fx",
+  "family": "Multi",
+  "tags": [
+    "reverb",
+    "delay",
+    "chorus",
+    "rotary",
+    "rack",
+    "vintage",
+    "digital",
+    "circuit-bent"
+  ],
+  "clap": [
+    "audio-effect",
+    "multi-effects",
+    "reverb",
+    "delay",
+    "chorus",
+    "flanger",
+    "equalizer",
+    "stereo"
+  ],
+  "vst3": "Fx|Reverb|Delay"
+}

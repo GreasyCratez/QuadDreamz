@@ -1,0 +1,28 @@
+{
+  "name": "Quad Dreamz",
+  "manufacturer": "GreasyCratez",
+  "version": "0.2.0",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "QdDz",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Reverb",
+  "shortName": "QUADDREAMZ",
+  "knobs": [
+    { "parameter": 10, "label": "Decay" },
+    { "parameter": 23, "label": "Time" },
+    { "parameter": 65, "label": "Effects" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 3, "label": "Config" },
+    { "parameter": 4, "label": "Rev Type" },
+    { "parameter": 24, "label": "Feedbk" }
+  ],
+  "file32": "VST/quad-dreamz-arm32.so",
+  "file64": "VST/quad-dreamz-arm64.so",
+  "description": "Four effects at once in the style of the 1989 20K-bandwidth rack multi-effect and its Plus firmware: EQ (3/5-band parametric, 11-band graphic), chorus / flange / detune / phaser, a rotor, mono / stereo / ping-pong / 8-tap delay, plate / room / chamber / hall / reverse reverbs with gate, ring mod and resonators, in seven configurations, with its 90 factory programs and a BENT page.",
+  "author": "GreasyCratez",
+  "url": "",
+  "license": "MIT"
+}
