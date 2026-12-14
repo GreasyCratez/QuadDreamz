@@ -25,7 +25,8 @@ def trim_for(p, q, first=False):
         t = (1.5 if first else 2.0) - hi
     elif lo < -4.0:
         t = min(-2.5 - lo, 2.5 - hi)
-    return math.floor(t * 2.0) / 2.0 if t < 0 else math.ceil(t * 2.0) / 2.0
+    t = math.floor(t * 2.0) / 2.0 if t < 0 else math.ceil(t * 2.0) / 2.0
+    return min(t, 12.0)   # the OUTPUT knob's range ends at +12 dB
 
 
 def main():

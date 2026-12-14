@@ -18,6 +18,7 @@
 //   out = DIRECT (x or e; Plus: e auto-panned or with tremolo) * DIRECT LEVEL
 //       + MASTER * (e * EQ OUT + p * PITCH OUT + d * DELAY OUT + r * REVERB OUT)      (wet: 16-bit converter model)
 //   -> BENT (output stage) -> OUTPUT gain.   BYPASS: x only.
+//   Chorus / flange wet is high-passed at 150 Hz (ours, 0.2.1) so the bass stays centred.
 //
 // Threads: everything here runs on the audio thread. set() takes plain parameter values once per block, computes
 // coefficients only when something moved, and process() is allocation-free. All buffers are sized in the constructor
@@ -85,6 +86,7 @@ public:
         wetLp_.clear();
         for (auto& o : rotX_) o.clear();
         for (auto& o : resDamp_) o.clear();
+        for (auto& o : chHp_) o.clear();
         for (auto& o : hilbState_) o = 0.0f;
         for (auto& p : phaser_) p = 0.0f;
         phaserCount_ = 0; detPh_ = 0.0f; hilbPrev_ = 0.0f;
@@ -352,6 +354,7 @@ private:
         rotSep_ = V[kRtSeparation] / 99.0f;
         hornGain_ = std::pow(10.0f, V[kRtHiLevel] / 20.0f);
         rotXA_ = onePoleCoef(800.0f, fs_);
+        chHpA_ = onePoleCoef(150.0f, fs_);   // chorus / flange wet high-pass
         // ring
         ringInc_ = clampf(V[kRgShift], 1.0f, 300.0f) / fs_;
         // resonators: 00 = C3
@@ -423,6 +426,7 @@ private:
         for (auto& d : res_) d.clear();
         for (auto& o : rotX_) o.clear();
         for (auto& o : resDamp_) o.clear();
+        for (auto& o : chHp_) o.clear();
         for (auto& o : hilbState_) o = 0.0f;
         for (auto& p : phaser_) p = 0.0f;
         hilbPrev_ = 0.0f; detPh_ = 0.0f;
@@ -531,6 +535,13 @@ private:
                 ol = orr = y;
                 break;
             }
+        }
+        // chorus / flange: the wet is kept out of the bass (2-pole high-pass), so the two sides' different tap
+        // lengths do not comb the dry low end differently and pull kicks to one side (0.2.1; ours, not the unit's)
+        if (mode <= 3)
+        {
+            ol -= chHp_[0].process(ol, chHpA_); ol -= chHp_[1].process(ol, chHpA_);
+            orr -= chHp_[2].process(orr, chHpA_); orr -= chHp_[3].process(orr, chHpA_);
         }
     }
 
@@ -785,6 +796,8 @@ private:
     int phaserCount_ = 0;
     Env trigEnv_;
     bool trigArmed_ = true;
+    OnePole chHp_[4];          // chorus / flange wet high-pass: L stage 1, 2, R stage 1, 2
+    float chHpA_ = 0.02f;
 
     // rotor
     Delay rot_[2];

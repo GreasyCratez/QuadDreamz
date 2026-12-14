@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: MIT
 //
-// Shared by the plugin and the tests. Defaults = factory program 00 "EQ+CRS+DLY+RVB" (the unit's own first program),
-// so the init state, program 0 and the MPC Sample's six knobs all start from the same working sound.
+// Shared by the plugin and the tests. Defaults = the Init program (program 0, see initValues()), so the start state,
+// program 0 and the MPC Sample's six knobs all start from the same plain sound; the unit's 90 programs follow.
 
 #pragma once
 
@@ -13,6 +13,7 @@
 
 #include <cstdio>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace qdp {
@@ -25,6 +26,28 @@ struct ParamDef
     float min, max, def;
     std::vector<std::string> choices;
 };
+
+// Init (program 0 and the default state): EQ flat, a slow triangle stereo chorus, one centred 300 ms mono echo and a
+// medium hall, the direct signal at unity. Only parameters that every factory program sets for itself are listed, so
+// these defaults change no factory program.
+inline const std::vector<std::pair<int, float>>& initValues()
+{
+    static const std::vector<std::pair<int, float>> v = {
+        { kConfig, 0 },                                         // EQ>PCH>DL>REVERB
+        { kEqLoF, 200 }, { kEqLoA, 0 }, { kEqLmF, 400 }, { kEqLmW, 1 }, { kEqLmA, 0 }, { kEqMidF, 2000 }, { kEqMidW, 1 },
+        { kEqMidA, 0 }, { kEqHmF, 5000 }, { kEqHmW, 1 }, { kEqHmA, 0 }, { kEqHiF, 8000 }, { kEqHiA, 0 },
+        { kPtMode, 1 }, { kPtInput, 1 }, { kPtWave, 0 }, { kPtSpeed, 19 }, { kPtDepth, 40 }, { kPtFeedback, 0 },
+        { kPtTrigger, 0 }, { kPtDetune, 5 },
+        { kRtSeparation, 80 }, { kRtMotor, 1 }, { kRtSpeed, 1 }, { kRtHiLevel, 0 },
+        { kDlType, 0 }, { kDlInput, 1 }, { kDlInMix, 0 }, { kDlLTime, 300 }, { kDlLFb, 30 }, { kDlRTime, 300 }, { kDlRFb, 30 },
+        { kRvType, 3 }, { kRvIn1, 1 }, { kRvIn2, 0 }, { kRvInMix, 0 }, { kRvPreDelay, 20 }, { kRvPreMix, 0 },
+        { kRvDecay, 50 }, { kRvDiffusion, 7 }, { kRvDensity, 7 }, { kRvLoDecay, 0 }, { kRvHiDecay, 20 },
+        { kRvGate, 0 }, { kRvGateHold, 0 }, { kRvGateRelease, 0 }, { kRvGatedLevel, 0 }, { kRvChorus, 0 },
+        { kMxDirectSel, 1 }, { kMxDirect, 62 }, { kMxMaster, 62 }, { kMxEq, 0 }, { kMxPitch, 25 }, { kMxDelay, 25 },
+        { kMxReverb, 25 },
+    };
+    return v;
+}
 
 inline const std::vector<ParamDef>& paramDefs()
 {
@@ -147,11 +170,10 @@ inline const std::vector<ParamDef>& paramDefs()
         F("b_overload", "Overload", 0.0f, 100.0f, 0.0f);
         C("b_chip", "Chip", { "LO", "HI", "BOTH" }, 0);
         B("b_bend", "Bend", false);
-        // factory program 00 is the default
-        const FactoryProg& f0 = kFactory[0];
-        for (int k = 0; k < f0.n; ++k) v[(size_t)f0.kv[k].p].def = f0.kv[k].v;
+        // the default state is the Init program (program 0): a plain, centred four-effect chain
+        for (const auto& x : initValues()) v[(size_t)x.first].def = x.second;
 #ifndef QD_NO_TRIM
-        v[kLevel].def = kProgTrim[0];   // the default state is program 00, levelled
+        v[kLevel].def = kProgTrim[0];   // Init, levelled
 #endif
         return v;
     }();
@@ -188,6 +210,8 @@ inline const std::vector<ProgDef>& programs()
         bent("Bent: Leaky Tank", 0, { { kBLeak, 70.0f }, { kBDrift, 25.0f } });
         bent("Bent: Dying DAC", 70, { { kBBits, 72.0f }, { kBOverload, 45.0f }, { kBClock, 15.0f } });
         bent("Bent: Bit Rot Echo", 43, { { kBBits, 55.0f }, { kBScramble, 30.0f }, { kBChip, 1.0f } });
+        // Init first (the parameter defaults), so it is the program the plugin starts on; the unit's 00..89 follow
+        out.insert(out.begin(), ProgDef{ "Init", {} });
 #ifndef QD_NO_TRIM
         // level rule: every program's OUTPUT carries its trim (src/qd_trim.h, from tools/level_trim.py)
         for (size_t i = 0; i < out.size() && i < sizeof kProgTrim / sizeof kProgTrim[0]; ++i)

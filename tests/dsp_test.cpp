@@ -8,7 +8,7 @@
 //  3. delay times: a click through a mono delay comes back at the time on the screen, in every configuration's range
 //  4. reverse reverb swells (energy grows before it falls); gate closes
 //  5. configuration switching every block and random parameters every block at random block sizes: finite, bounded
-//  6. the program list: 95 programs, every value inside its parameter's range
+//  6. the program list: 96 programs (Init + 90 factory + 5 Bent), every value inside its parameter's range
 
 #include "qd_engine.h"
 #include "qd_map.h"
@@ -99,7 +99,7 @@ static Render render(const qdd::Settings& s, float fs, float seconds, int block 
 static void testPrograms()
 {
     const auto& P = programs();
-    CHECK(P.size() == 95, "program count %d", (int)P.size());
+    CHECK(P.size() == 96, "program count %d", (int)P.size());
     const float rates[3] = { 44100.0f, 48000.0f, 96000.0f };
     int checked = 0;
     for (size_t p = 0; p < P.size(); ++p)

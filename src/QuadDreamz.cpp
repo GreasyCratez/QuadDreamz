@@ -8,12 +8,14 @@
 // from the unit's own EPROM by tools/qv_factory.py) in src/qd_factory.h. This file feeds the engine and writes the
 // value text the way the unit's 2x16 LCD shows it.
 //
-// Threads (the MoodRing 0.1.3 way): never calls the host, never writes its own parameters, starts no threads.
+// Threads (the MoodRing 0.1.3 way): never writes its own parameters, starts no threads, and calls the host only
+// after a preset pick, to report the knobs (gc_preset_report.h).
 // prepare() / reset() only raise flags; the engine is reset at the start of the next block on the audio thread.
 //
 // MIDI: the MPC gives effects no MIDI, so the unit's MIDI page and its eight MOD routings are not recreated.
 
 #include "mpc_plugin.h"
+#include "gc_preset_report.h"   // the MPC's knobs follow a preset pick
 #include "qd_engine.h"
 #include "qd_map.h"
 #include "qd_params.h"
@@ -188,7 +190,7 @@ private:
         i.name = "Quad Dreamz";
         i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('Q', 'd', 'D', 'z');   // == "uid" in plugin.json
-        i.version = 1000;
+        i.version = 2020;
         i.isInstrument = false;
         i.numInputs = 2;
         i.numOutputs = 2;
@@ -204,4 +206,4 @@ private:
     std::atomic<bool> resetPending_{ true };
 };
 
-MPC_PLUGIN_ENTRY(QuadDreamz)
+GC_PLUGIN_ENTRY(QuadDreamz)

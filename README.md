@@ -5,10 +5,11 @@ and its later QuadraVerb Plus firmware: EQ, pitch (chorus, flange, detune, phase
 seven configurations, with the unit's 90 factory programs. Its 1U rack face is at the top of the screen, and the
 "menu dive" below is the unit's 2x16 LCD blown up into cells, one LCD page in each.
 
-**GreasyCratez - VST - Quad Dreamz** · version 0.2.0 · uid `QdDz` · BENT GC-57 · effect (stereo in / out), MIT licence.
+**GreasyCratez - VST - Quad Dreamz** · version 0.2.2 · uid `QdDz` · BENT GC-57 · effect (stereo in / out), MIT licence.
 
-Status: 0.2.0 (2026-12-10), first public release. Tested on the MPC Key 61 (MPC OS 3.10.1.12), 2026-12-10. The name
-is ours, after the unit's own factory program 84, "QUADREAMVERB".
+Status: 0.2.2 (2026-12-12), built and tested on the PC, not yet on the MPC or released. 0.2.0 (2026-12-10) was the
+first public release, tested on the MPC Key 61 (MPC OS 3.10.1.12). The name is ours, after the unit's own factory
+program 84, "QUADREAMVERB".
 
 ![Quad Dreamz on the MPC, QUAD page](docs/screenshots/quad-dreamz.png)
 
@@ -53,7 +54,8 @@ PLATE 0.4 / 0.79 / 2.4 / 11, ROOM 0.62 / 0.88 / 2.5 / 11, CHAMBER 0.59 / 0.88 / 
   feedback; a master feedback). Times are clamped to the current configuration's maximum, as on the unit (the screen
   says `MAX`).
 - **PITCH**: mono / stereo chorus, mono / stereo flange (with trigger flange: the sweep restarts on every attack), pitch
-  detune (+-99 cents), phase shifter; LFO speed, depth, triangle or square. In configuration 1 the same page drives the
+  detune (+-99 cents), phase shifter; LFO speed, depth, triangle or square. The chorus and flange wet is
+  high-passed at 150 Hz (ours, 0.2.1) so the bass stays centred. In configuration 1 the same page drives the
   rotor (speed slow / fast with acceleration, motor on / off, stereo separation, high rotor level).
 - **EQ**: low shelf, mid peak, high shelf (and low-mid, high-mid in the 5-band mode), frequency, bandwidth in octaves,
   +-14 dB; the graphic EQ.
@@ -77,15 +79,17 @@ Each page's cells are in four columns of four, read top to bottom; the Q-Link fr
 
 ## Programs
 
-The unit's 90 factory programs, 00 to 89 under their own names, with the values read from the v1.07 EPROM, then five
+Program 0 is **Init**, the state the plugin starts in: EQ flat, a slow triangle stereo chorus (Pitch Out 25), one
+centred 300 ms mono echo (30 % feedback), a medium hall, the direct signal at unity. Then the unit's 90 factory
+programs, 00 to 89 under their own names, with the values read from the v1.07 EPROM, then five
 bent ones (Clock Sag, Scrambled RAM, Leaky Tank, Dying DAC, Bit Rot Echo). Program names that use a brand, a person or a
 catchphrase are renamed: LEZLY aftr tch -> ROTOR CABINET, LOOSE LEZLIE -> LOOSE ROTOR, P.BEND LEZLIE -> SLOW ROTOR,
 SUSPEDAL LEZLY -> SUSPEDAL ROTOR, WET ECHO STRAT -> WET ECHO GTR, Roadz Chorus+ -> TINES CHORUS+, HOLMES'Plate -> SLEUTH
 PLATE, TAJ MAHAL modw -> MARBLE DOME, BEAM ME UP !!! -> TRANSPORTER !!, QUADREAMVERB -> QUAD DREAMZ.
 
 Levels: every program is within -3.8 to +3.0 dB of bypass on a plucked saw and a pad. The unit's programs keep their own
-mix and EQ values; the 32 that were outliers (some boost the lows by 14 dB, some have the direct signal off) carry an
-OUTPUT trim instead (`src/qd_trim.h`, from `tools/level_trim.py`). Defaults = program 00 (+1.4 / -0.5 dB).
+mix and EQ values; the 31 that are outliers (some boost the lows by 14 dB, some have the direct signal off) carry an
+OUTPUT trim instead (`src/qd_trim.h`, from `tools/level_trim.py`). Defaults = Init (-0.3 / +1.2 dB, with a -2 dB OUTPUT trim).
 
 Exempt from the "tail dies away" test: 77 VELOCITY ECHO- (99 % delay feedback). On the unit MIDI velocity pulled the
 feedback down; the MPC gives effects no MIDI, so it echoes for a minute or more. The MIDI page and the eight MOD routings
@@ -99,8 +103,8 @@ are not recreated, for the same reason.
 | 2 | Time (left / mono delay time) | Rev Type |
 | 3 | Effects (master effects level) | Feedbk (left / mono delay feedback) |
 
-Program 0 on the MPC Sample is factory program 00 (EQ, stereo chorus, stereo delay 229 / 396 ms, hall): it plays with
-the knobs alone.
+Program 0 on the MPC Sample is Init (EQ flat, chorus, one mono 300 ms echo, hall): it plays with the knobs alone, and
+Time / Feedbk set the whole echo.
 
 ## Look
 
@@ -136,6 +140,15 @@ three builds, the validator (0 errors, 0 warnings) and host_sim (PASS).
 
 ## Changes
 
+- 0.2.2 (2026-12-12): picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
+- 0.2.1 (2026-12-11): fixes the sound "occasionally panning left". The stereo chorus and flange taps are different
+  lengths on each side, and mixed against the dry signal they cut the bass at different frequencies left and right;
+  with a slow or square LFO that held for seconds (factory 00 pulled kicks about 8 dB to one side, then the other).
+  Their wet output is now high-passed at 150 Hz (2-pole; ours, not the unit's), so the bass stays centred: 00 on
+  kicks is now within 0.5 dB. Feedback inside the chorus / flange is unchanged. Level trims redone (16 moved; all
+  programs still -3.8 to +3.0 dB of bypass). New **Init** program first in the list and as the start state; the
+  factory programs now start at program 1, so a project that remembers a program by number lands one earlier (the
+  sound saved in a project should come back from its own state either way; not checked on the MPC).
 - 0.2.0 (2026-12-10): first public release. PLATE, ROOM, CHAMBER and HALL retuned against captures of a real unit.
 
 ## Contact
