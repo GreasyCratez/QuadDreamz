@@ -26,11 +26,25 @@ def main():
     cxx = compiler()
     os.makedirs(os.path.join(PROJ, "build"), exist_ok=True)
     for name in TESTS:
-        exe = os.path.join(PROJ, "build", name + (".exe" if os.name == "nt" else ""))
-        subprocess.check_call(cxx + ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Wshadow", "-Werror",
-                                     "-I" + os.path.join(PROJ, "src"), os.path.join(PROJ, "tests", name + ".cpp"),
-                                     "-o", exe])
-        r = subprocess.call([exe])
+        # Unique exe per run: a stale/locked build\dsp_test.exe (another run, antivirus, a leftover process)
+        # made the linker fail with "Permission denied". Never write to a shared path.
+        exe = os.path.join(PROJ, "build", "%s-%d%s" % (name, os.getpid(), ".exe" if os.name == "nt" else ""))
+        try:
+            subprocess.check_call(cxx + ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Wshadow", "-Werror",
+                                         "-I" + os.path.join(PROJ, "src"),
+                                         os.path.join(PROJ, "tests", name + ".cpp"), "-o", exe])
+            try:
+                r = subprocess.call([exe], timeout=600)   # a hung test must not linger holding files
+            except subprocess.TimeoutExpired:
+                print("%s timed out after 600 s" % name)
+                r = 1
+        finally:
+            for ext in ("", ".pdb"):
+                p = os.path.splitext(exe)[0] + ext if ext else exe
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
         if r:
             sys.exit(r)
 
