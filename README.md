@@ -140,6 +140,7 @@ three builds, the validator (0 errors, 0 warnings) and host_sim (PASS).
 
 ## Changes
 
+- 0.2.3 (2026-12-14): skin only: the Greasy.wtf mark on the BENT board. Sound, parameters and behaviour unchanged.
 - 0.2.2 (2026-12-12): picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 - 0.2.1 (2026-12-11): fixes the sound "occasionally panning left". The stereo chorus and flange taps are different
   lengths on each side, and mixed against the dry signal they cut the bass at different frequencies left and right;
