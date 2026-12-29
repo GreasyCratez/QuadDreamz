@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include "gc_memory.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -71,7 +73,8 @@ public:
         mask_ = n - 1;
         w_ = 0;
     }
-    void clear() { std::fill(buf_.begin(), buf_.end(), 0.0f); w_ = 0; }
+    void clear() { buf_.clear(); w_ = 0; }
+    void tend(int frames) { buf_.tend(frames); }      // once a block, before any write
     int size() const { return mask_ + 1; }
     void write(float x) { buf_[(size_t)w_] = x; w_ = (w_ + 1) & mask_; }
     // delay in samples, >= 1 means "the sample written one call ago"
@@ -97,7 +100,7 @@ public:
     int maxDelay() const { return mask_ - 2; }
 
 private:
-    std::vector<float> buf_;
+    gc::Twin<float> buf_;      // two copies: a preset pick swaps them, it wipes nothing
     int mask_ = 0;
     int w_ = 0;
 };
@@ -108,6 +111,7 @@ class Allpass
 public:
     void allocate(int maxLen) { d_.allocate(maxLen); }
     void clear() { d_.clear(); ip_ = 0.0f; }
+    void tend(int frames) { d_.tend(frames); }
     void setLength(int n) { len_ = std::max(1, std::min(n, d_.maxDelay())); }
     float process(float x, float g)
     {

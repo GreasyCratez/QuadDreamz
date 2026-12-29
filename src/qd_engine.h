@@ -119,6 +119,13 @@ public:
 
     void process(const float* inL, const float* inR, float* outL, float* outR, int n)
     {
+        for (auto& d : dly_) d.tend(n);
+        mtap_.tend(n);
+        for (auto& d : pch_) d.tend(n);
+        pre_.tend(n);
+        for (auto& d : rot_) d.tend(n);
+        for (auto& d : res_) d.tend(n);
+        rev_.tend(n);
         const float* V = s_.v;
         using namespace qdp;
         const bool bypass = V[kBypass] >= 0.5f;

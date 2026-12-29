@@ -60,6 +60,16 @@ public:
         update(true);
     }
 
+    void tend(int frames)      // the same lines as clear()
+    {
+        for (auto& a : inAp_) a.tend(frames);
+        for (int i = 0; i < 4; ++i) { apA_[i].tend(frames); apB_[i].tend(frames); apC_[i].tend(frames); dl_[i].tend(frames); }
+        bld_.tend(frames);
+        rev_.tend(frames);
+        for (auto& a : revAp_) a.tend(frames);
+        for (auto& a : revOutAp_) a.tend(frames);
+    }
+
     void clear()
     {
         for (auto& a : inAp_) a.clear();

@@ -190,7 +190,7 @@ private:
         i.name = "Quad Dreamz";
         i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('Q', 'd', 'D', 'z');   // == "uid" in plugin.json
-        i.version = 2020;
+        i.version = 2040;
         i.isInstrument = false;
         i.numInputs = 2;
         i.numOutputs = 2;

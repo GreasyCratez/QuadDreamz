@@ -5,9 +5,9 @@ and its later QuadraVerb Plus firmware: EQ, pitch (chorus, flange, detune, phase
 seven configurations, with the unit's 90 factory programs. Its 1U rack face is at the top of the screen, and the
 "menu dive" below is the unit's 2x16 LCD blown up into cells, one LCD page in each.
 
-**GreasyCratez - VST - Quad Dreamz** · version 0.2.2 · uid `QdDz` · BENT GC-57 · effect (stereo in / out), MIT licence.
+**GreasyCratez - VST - Quad Dreamz** · version 0.2.4 · uid `QdDz` · BENT GC-57 · effect (stereo in / out), MIT licence.
 
-Status: 0.2.2 (2026-12-12), built and tested on the PC, not yet on the MPC or released. 0.2.0 (2026-12-10) was the
+Status: 0.2.4 (2026-12-28), tested on the MPC Key 61 (MPC OS 3.11.0.12). 0.2.0 (2026-12-10) was the
 first public release, tested on the MPC Key 61 (MPC OS 3.10.1.12). The name is ours, after the unit's own factory
 program 84, "QUADREAMVERB".
 
@@ -140,6 +140,7 @@ three builds, the validator (0 errors, 0 warnings) and host_sim (PASS).
 
 ## Changes
 
+- 0.2.4 (2026-12-28): switching presets quickly is much lighter on the MPC. A pick no longer clears the long sound memories in one go, and only the knobs that changed are sent to the screen, once you stop on a preset. The sound, the parameters and the presets are the same. Tested on the MPC Key 61 (MPC OS 3.11.0.12).
 - 0.2.3 (2026-12-14): skin only: the Greasy.wtf mark on the BENT board. Sound, parameters and behaviour unchanged.
 - 0.2.2 (2026-12-12): picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 - 0.2.1 (2026-12-11): fixes the sound "occasionally panning left". The stereo chorus and flange taps are different
